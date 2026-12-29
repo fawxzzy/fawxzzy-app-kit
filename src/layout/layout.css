@@ -1,0 +1,144 @@
+/*
+ * Fawxzzy app-kit layout: app shell (header, scroll content, bottom nav dock), safe-area variables and
+ * the iOS standalone bottom safe-area fix. Pairs with theme/tokens.css (uses --fx-* colour tokens, with fallbacks).
+ *
+ * Markup:
+ *   <div class="fx-app">
+ *     <header class="fx-header">...</header>
+ *     <main class="fx-content">...</main>
+ *     <nav class="fx-dock">...</nav>
+ *   </div>
+ *
+ * iOS standalone fix (pwa_standalone_bottom_safe_area_fix): viewport-fit=cover in the page meta, dvh sizing
+ * (never 100vh or window.innerHeight), a canvas-coloured html/body so no black gap shows under the home
+ * indicator, a dock that pads itself by the bottom inset so its own background reaches the physical edge,
+ * and a dock height that is measured, not guessed (see initLayout in @fawxzzy/app-kit/layout).
+ */
+
+:root {
+  --fx-safe-top: env(safe-area-inset-top, 0px);
+  --fx-safe-right: env(safe-area-inset-right, 0px);
+  --fx-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --fx-safe-left: env(safe-area-inset-left, 0px);
+
+  --fx-header-h: 56px;
+  --fx-dock-h: 64px;
+  --fx-content-max: 480px;
+  --fx-screen-gutter: 16px;
+
+  /* Published by initLayout(); the fallbacks keep the layout correct without JS. */
+  --fx-dock-measured-h: calc(var(--fx-dock-h) + var(--fx-safe-bottom));
+  --fx-vv-top: 0px;
+  --fx-app-height: 100vh;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --fx-app-height: 100dvh;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  min-height: var(--fx-app-height);
+  /* The page background reaches every physical edge, including under the iOS home indicator. */
+  background: rgb(var(--fx-canvas, 10 10 12));
+  color: rgb(var(--fx-text, 245 245 247));
+  font-family: var(--fx-font-sans, ui-sans-serif, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.fx-app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: var(--fx-app-height);
+  min-height: var(--fx-app-height);
+  overflow: hidden;
+  background: rgb(var(--fx-canvas, 10 10 12));
+  padding-left: var(--fx-safe-left);
+  padding-right: var(--fx-safe-right);
+}
+
+.fx-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--fx-space-3, 12px);
+  min-height: calc(var(--fx-header-h) + var(--fx-safe-top));
+  padding: var(--fx-safe-top) var(--fx-screen-gutter) 0;
+  background: rgb(var(--fx-panel, 20 20 23));
+  border-bottom: var(--fx-stroke-hairline, 1px) solid rgb(var(--fx-stroke, 70 70 76) / 0.6);
+}
+
+.fx-content {
+  position: relative;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--fx-space-4, 16px) var(--fx-screen-gutter);
+}
+
+.fx-content > * {
+  max-width: var(--fx-content-max);
+  margin-inline: auto;
+}
+
+.fx-dock {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  min-height: calc(var(--fx-dock-h) + var(--fx-safe-bottom));
+  /* Controls stay clear of the home indicator; the dock's own background fills the inset to the edge. */
+  padding: 0 var(--fx-screen-gutter) var(--fx-safe-bottom);
+  background: rgb(var(--fx-panel, 20 20 23));
+  border-top: var(--fx-stroke-hairline, 1px) solid rgb(var(--fx-stroke, 70 70 76) / 0.6);
+}
+
+.fx-dock > * {
+  flex: 1 1 0;
+  min-width: var(--fx-touch-target-min, 44px);
+  min-height: var(--fx-touch-target-min, 44px);
+}
+
+/* Optional extra bleed for layouts without a dock: paints canvas under the home indicator. */
+.fx-safe-bleed {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--fx-safe-bottom);
+  background: rgb(var(--fx-canvas, 10 10 12));
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Floating UI (FAB, toasts) that must sit above the dock uses the measured height. */
+.fx-above-dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--fx-dock-measured-h);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-app *,
+  .fx-app *::before,
+  .fx-app *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

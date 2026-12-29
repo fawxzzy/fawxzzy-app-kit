@@ -1,0 +1,130 @@
+/*
+ * Fawxzzy app-kit design tokens.
+ * Extracted from FawxzzyWeb src/styles/foundations/tokens-and-reset.css (colour model, sage accent,
+ * safe-area variables) and Mazer src/theme/tokens.css (spacing scale, radius, stroke, motion, touch targets).
+ * Colours are space-separated RGB triplets so apps can write rgb(var(--fx-text) / 0.6).
+ * Dark is the default. Light applies for [data-theme="light"], or for the system setting when no
+ * data-theme attribute is set (see applyTheme('system')).
+ */
+
+:root {
+  color-scheme: dark;
+
+  --fx-canvas: 10 10 12;
+  --fx-canvas-deep: 5 6 7;
+  --fx-panel: 20 20 23;
+  --fx-panel-strong: 28 28 32;
+  --fx-card: 32 32 36;
+  --fx-stroke: 70 70 76;
+  --fx-text: 245 245 247;
+  --fx-muted: 174 174 182;
+  --fx-subtle: 128 128 138;
+  --fx-accent: 174 203 169;
+  --fx-accent-strong: 129 161 125;
+  --fx-on-accent: 10 10 12;
+  --fx-glow: 174 203 169;
+  --fx-success: 110 214 150;
+  --fx-warning: 244 200 74;
+  --fx-danger: 255 92 112;
+  --fx-info: 107 232 225;
+  --fx-shadow-card: 0 30px 90px rgba(0, 0, 0, 0.38);
+  --fx-shadow-raised: 0 18px 44px rgba(0, 0, 0, 0.3);
+
+  --fx-radius-control: 8px;
+  --fx-radius-panel: 12px;
+  --fx-radius-sheet: 16px;
+  --fx-radius-card: 24px;
+  --fx-radius-round: 999px;
+
+  --fx-stroke-hairline: 1px;
+  --fx-stroke-normal: 2px;
+  --fx-stroke-focus: 3px;
+
+  --fx-space-1: 4px;
+  --fx-space-2: 8px;
+  --fx-space-3: 12px;
+  --fx-space-4: 16px;
+  --fx-space-5: 20px;
+  --fx-space-6: 24px;
+  --fx-space-8: 32px;
+  --fx-space-12: 48px;
+  --fx-space-16: 64px;
+
+  --fx-font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --fx-font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
+  --fx-text-xs: 0.75rem;
+  --fx-text-sm: 0.875rem;
+  --fx-text-base: 1rem;
+  --fx-text-lg: 1.125rem;
+  --fx-text-xl: 1.25rem;
+  --fx-text-2xl: 1.5rem;
+  --fx-text-3xl: 1.875rem;
+  --fx-text-4xl: 2.25rem;
+  --fx-leading-tight: 1.2;
+  --fx-leading-normal: 1.5;
+  --fx-weight-regular: 400;
+  --fx-weight-medium: 500;
+  --fx-weight-bold: 700;
+
+  --fx-motion-instant: 90ms;
+  --fx-motion-press: 140ms;
+  --fx-motion-panel: 220ms;
+  --fx-motion-emphasis: 420ms;
+
+  --fx-touch-target-min: 44px;
+  --fx-touch-target-preferred: 56px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --fx-canvas: 246 246 243;
+  --fx-canvas-deep: 236 236 231;
+  --fx-panel: 255 255 255;
+  --fx-panel-strong: 250 250 247;
+  --fx-card: 255 255 255;
+  --fx-stroke: 214 214 207;
+  --fx-text: 20 22 21;
+  --fx-muted: 82 88 84;
+  --fx-subtle: 118 124 120;
+  --fx-accent: 62 104 58;
+  --fx-accent-strong: 44 82 42;
+  --fx-on-accent: 255 255 255;
+  --fx-glow: 129 161 125;
+  --fx-success: 28 128 70;
+  --fx-warning: 150 100 0;
+  --fx-danger: 196 36 60;
+  --fx-info: 14 116 144;
+  --fx-shadow-card: 0 18px 50px rgba(20, 24, 22, 0.12);
+  --fx-shadow-raised: 0 10px 28px rgba(20, 24, 22, 0.14);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+
+    --fx-canvas: 246 246 243;
+    --fx-canvas-deep: 236 236 231;
+    --fx-panel: 255 255 255;
+    --fx-panel-strong: 250 250 247;
+    --fx-card: 255 255 255;
+    --fx-stroke: 214 214 207;
+    --fx-text: 20 22 21;
+    --fx-muted: 82 88 84;
+    --fx-subtle: 118 124 120;
+    --fx-accent: 62 104 58;
+    --fx-accent-strong: 44 82 42;
+    --fx-on-accent: 255 255 255;
+    --fx-glow: 129 161 125;
+    --fx-success: 28 128 70;
+    --fx-warning: 150 100 0;
+    --fx-danger: 196 36 60;
+    --fx-info: 14 116 144;
+    --fx-shadow-card: 0 18px 50px rgba(20, 24, 22, 0.12);
+    --fx-shadow-raised: 0 10px 28px rgba(20, 24, 22, 0.14);
+  }
+}
