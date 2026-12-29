@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parsePackJson } from "./pack-json.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
@@ -29,7 +30,7 @@ try {
   mkdirSync(packDir);
   mkdirSync(consumer);
 
-  const packed = JSON.parse(run("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", quote(packDir)], root));
+  const packed = parsePackJson(run("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", quote(packDir)], root));
   const tarball = path.join(packDir, packed[0].filename);
 
   writeFileSync(path.join(consumer, "package.json"), JSON.stringify({ name: "consumer", private: true, type: "module" }));

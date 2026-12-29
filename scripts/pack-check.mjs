@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parsePackJson } from "./pack-json.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
@@ -16,7 +17,7 @@ if (packed.status !== 0) {
   console.error(packed.stderr);
   process.exit(packed.status ?? 1);
 }
-const manifest = JSON.parse(packed.stdout);
+const manifest = parsePackJson(packed.stdout);
 const shipped = new Set(manifest[0].files.map((file) => file.path.split(path.sep).join("/")));
 
 const targets = [];
