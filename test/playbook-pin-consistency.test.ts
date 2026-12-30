@@ -26,7 +26,7 @@ const runtimeName = RUNTIME_SCRIPT.join('/');
 type Pin = { file: string; line: number; value: string };
 
 // Every .yml/.yaml workflow that names a pin env var or the runtime script is kept; a file that does neither cannot carry the pin.
-const PIN_TOKENS = ['PLAYBOOK_OFFICIAL_FALLBACK_SPEC', 'PLAYBOOK_OFFICIAL_FALLBACK_SHA256', RUNTIME_SCRIPT[RUNTIME_SCRIPT.length - 1]];
+const PIN_TOKENS = ['PLAYBOOK_OFFICIAL_FALLBACK_SPEC', 'PLAYBOOK_OFFICIAL_FALLBACK_SHA256', RUNTIME_SCRIPT[RUNTIME_SCRIPT.length - 1] ?? ''];
 const workflowDir = resolve(root, ...WORKFLOW_DIR);
 const workflows = readdirSync(workflowDir)
   .filter((file) => /\.ya?ml$/.test(file))
@@ -38,7 +38,8 @@ const envLines = (name: string): Pin[] =>
   workflows.flatMap(({ file, lines }) =>
     lines.flatMap((text, index) => {
       const match = text.match(new RegExp(`^\\s+${name}:\\s*(\\S+)\\s*$`));
-      return match ? [{ file, line: index + 1, value: match[1] }] : [];
+      const value = match?.[1];
+      return value ? [{ file, line: index + 1, value }] : [];
     })
   );
 
