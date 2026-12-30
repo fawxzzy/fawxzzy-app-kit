@@ -78,7 +78,7 @@ body {
   min-height: calc(var(--fx-header-h) + var(--fx-safe-top));
   padding: var(--fx-safe-top) var(--fx-screen-gutter) 0;
   background: rgb(var(--fx-panel, 20 20 23));
-  border-bottom: var(--fx-stroke-hairline, 1px) solid rgb(var(--fx-stroke, 70 70 76) / 0.6);
+  border-bottom: var(--fx-divider, var(--fx-stroke-hairline, 1px) solid rgb(var(--fx-stroke, 70 70 76) / 0.6));
 }
 
 .fx-content {
@@ -106,7 +106,7 @@ body {
   /* Controls stay clear of the home indicator; the dock's own background fills the inset to the edge. */
   padding: 0 var(--fx-screen-gutter) var(--fx-safe-bottom);
   background: rgb(var(--fx-panel, 20 20 23));
-  border-top: var(--fx-stroke-hairline, 1px) solid rgb(var(--fx-stroke, 70 70 76) / 0.6);
+  border-top: var(--fx-divider, var(--fx-stroke-hairline, 1px) solid rgb(var(--fx-stroke, 70 70 76) / 0.6));
 }
 
 .fx-dock > * {

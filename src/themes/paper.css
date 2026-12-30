@@ -1,0 +1,111 @@
+/*
+ * Design "paper" (@fawxzzy/app-kit/themes/paper.css). STUB: every value below is today's default, so the
+ * design looks exactly like no design until its worker changes them.
+ * Selected by data-fx-design="paper" on <html>; data-theme stays the light/dark mode. Tokens only (no app class
+ * selectors; app-specific rules live in the app's own design overlay). The contract is STRUCTURAL_TOKENS in
+ * src/theme/design.ts: every token there is declared below (a kit test fails if one is missing or unknown).
+ * Fonts: self-hosted SIL OFL woff2 under ./fonts/paper/ with its licence text, declared here, never a CDN:
+ *   @font-face { font-family: "Name"; src: url("./fonts/paper/Name.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+ * A face downloads only when text uses it, and apps load this file only while the design is picked.
+ */
+
+/* Structure (both modes) */
+:root[data-fx-design="paper"] {
+  /* Radius per surface */
+  --fx-shape-card: var(--fx-radius-panel);
+  --fx-shape-control: var(--fx-radius-control);
+  --fx-shape-sheet: var(--fx-radius-sheet);
+  --fx-shape-chip: var(--fx-radius-round);
+  --fx-shape-menu: 10px;
+  --fx-shape-menu-item: 7px;
+  --fx-shape-marker: 3px;
+
+  /* Density */
+  --fx-row-h: var(--fx-touch-target-preferred);
+  --fx-row-pad-y: var(--fx-space-2);
+  --fx-row-pad-x: var(--fx-space-3);
+  --fx-row-gap: var(--fx-space-2);
+  --fx-card-pad: var(--fx-space-3);
+  --fx-section-gap: var(--fx-space-5);
+  --fx-header-h: 56px;
+  --fx-screen-gutter: 16px;
+  --fx-bar-h: 6px;
+  --fx-tone-bar: 4px;
+
+  /* Elevation */
+  --fx-elev-card: none;
+  --fx-elev-raised: none;
+  --fx-elev-sheet: none;
+  --fx-elev-menu: var(--fx-shadow-raised), 0 0 0 1px rgb(var(--fx-accent) / 0.08), 0 0 24px rgb(var(--fx-glow) / 0.12);
+
+  /* Card surface, dividers, scrims */
+  --fx-card-border: var(--fx-stroke-hairline) solid rgb(var(--fx-stroke) / 0.6);
+  --fx-card-bg: rgb(var(--fx-card));
+  --fx-card-blur: none;
+  --fx-divider: var(--fx-stroke-hairline) solid rgb(var(--fx-stroke) / 0.6);
+  --fx-scrim-sheet: rgb(var(--fx-canvas-deep) / 0.6);
+  --fx-scrim-menu: rgb(var(--fx-canvas-deep) / 0.42);
+
+  /* Type */
+  --fx-font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --fx-font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
+  --fx-font-display: var(--fx-font-sans);
+  --fx-font-numeric: var(--fx-font-sans);
+  --fx-text-3xs: 0.5625rem;
+  --fx-text-2xs: 0.625rem;
+  --fx-text-xs: 0.75rem;
+  --fx-text-sm: 0.875rem;
+  --fx-text-base: 1rem;
+  --fx-text-lg: 1.125rem;
+  --fx-text-xl: 1.25rem;
+  --fx-text-2xl: 1.5rem;
+  --fx-text-3xl: 1.875rem;
+  --fx-text-4xl: 2.25rem;
+  --fx-leading-tight: 1.2;
+  --fx-leading-normal: 1.5;
+  --fx-weight-regular: 400;
+  --fx-weight-medium: 500;
+  --fx-weight-bold: 700;
+  --fx-numeric: tabular-nums;
+  --fx-case-heading: uppercase;
+  --fx-case-caption: uppercase;
+  --fx-tracking-heading: 0.06em;
+  --fx-tracking-caption: 0.04em;
+  --fx-title-size: var(--fx-text-xl);
+  --fx-number-size: var(--fx-text-3xl);
+
+  /* Icons */
+  --fx-icon-size: 22px;
+  --fx-icon-size-sm: 20px;
+  --fx-icon-stroke: 2;
+
+  /* Motion */
+  --fx-motion-instant: 90ms;
+  --fx-motion-press: 140ms;
+  --fx-motion-panel: 220ms;
+  --fx-motion-emphasis: 420ms;
+  --fx-ease-standard: ease;
+  --fx-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --fx-ease-fade: ease-out;
+  --fx-press-scale: 0.97;
+  --fx-press-filter: brightness(1.12);
+  --fx-sheet-rise: 24px;
+  --fx-menu-rise: 10px;
+}
+
+/* Dark palette, also used when no data-theme is set and the system is dark. Colour tokens are RGB triplets. */
+:root[data-fx-design="paper"],
+:root[data-fx-design="paper"][data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Light palette */
+:root[data-fx-design="paper"][data-theme="light"] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-fx-design="paper"]:not([data-theme]) {
+    color-scheme: light;
+  }
+}

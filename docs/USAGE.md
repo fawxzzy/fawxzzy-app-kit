@@ -83,6 +83,10 @@ To avoid a flash, run `initTheme()` in an inline script in `<head>` or before th
 
 Exports: `applyTheme`, `getStoredTheme`, `initTheme`, `resolveTheme`, `isThemeMode`, `DEFAULT_THEME_STORAGE_KEY`, types `ThemeMode`, `ResolvedTheme`, `ThemeRuntime`.
 
+### Designs (structural looks, separate from light/dark)
+
+A design changes shape, density, elevation, type, icons and motion, not only colour. It is one file per design, `@fawxzzy/app-kit/themes/<name>.css` (names in `DESIGN_NAMES`: ledger, vault, paper, mono, bold), selected by `data-fx-design="<name>"` on `<html>`; `data-theme` keeps meaning light/dark. Each file overrides the structural tokens listed in `STRUCTURAL_TOKENS` (defaults in tokens.css are today's look) and may set colour tokens per mode. Apps style surfaces with the tokens (`border-radius: var(--fx-shape-card)`, `box-shadow: var(--fx-elev-card)`), never with per-design CSS copied into the app. Load a design file only while it is picked (dynamic `import()`), then call `applyDesign(name)`; `applyDesign(null)` returns to the default look. Fonts for a design are self-hosted OFL woff2 under `themes/fonts/<name>/`, declared in that design's file.
+
 ## layout
 
 ```html
