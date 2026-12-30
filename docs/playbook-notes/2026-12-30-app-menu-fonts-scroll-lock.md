@@ -4,3 +4,5 @@
 - WHY: Zac 2026-12-30: Finance did not reuse the other apps' patterns (the drop-down main menu); shared code, not copies. The kit names Geist but nothing loaded it.
 - Rule: the menu is framework-free; apps render markup and React wrappers stay per app.
 - Not verified: real-device check; Safari `inert` support below iOS 15.5 (the outside-tap handler still blocks taps).
+
+- Menu panel is solid (no alpha background, no backdrop-filter): in WebKit page text ghosted through the 0.97 panel. Guarded in test/menu.test.ts.

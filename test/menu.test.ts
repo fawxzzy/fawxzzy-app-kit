@@ -194,6 +194,12 @@ describe("menu.css contract", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 
+  it("the open panel is solid: no alpha background, no backdrop-filter (page text ghosted through in WebKit)", () => {
+    const panel = css.match(/\n\.fx-menu-panel \{[^}]*\}/)?.[0] ?? "";
+    expect(panel).toMatch(/background: rgb\(var\(--fx-panel-strong[^/;]*\);/);
+    expect(css).not.toMatch(/backdrop-filter/);
+  });
+
   it("reduced motion turns the panel and burger animation off", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.fx-menu-panel/);
   });
