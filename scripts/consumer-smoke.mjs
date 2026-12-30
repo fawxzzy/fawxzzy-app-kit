@@ -39,7 +39,8 @@ try {
   const expected = {
     auth: ["createAccountClient", "normalizeReturnPath", "DEFAULT_PORTAL_ORIGIN", "challengeFromVerifier", "createPkcePair", "base64UrlEncode", "AccountAuthError"],
     theme: ["applyTheme", "getStoredTheme", "initTheme", "resolveTheme", "isThemeMode", "DEFAULT_THEME_STORAGE_KEY"],
-    layout: ["initLayout", "isStandaloneDisplay"],
+    layout: ["initLayout", "isStandaloneDisplay", "holdScrollLock"],
+    menu: ["createAppMenu", "MENU_ITEM_SELECTOR", "MENU_GAP_PX", "MENU_EDGE_PX"],
     install: ["createInstallController", "detectPlatform", "isStandalone", "isIosInAppBrowser", "DEFAULT_INSTALL_STORAGE_KEY"],
     push: ["getPushSupport", "isPushSupported", "urlBase64ToUint8Array", "subscribe", "unsubscribe", "PushError"],
   };
@@ -54,7 +55,7 @@ for (const [subpath, names] of Object.entries(expected)) {
     if (mod[name] === undefined) problems.push(subpath + " is missing export " + name);
   }
 }
-for (const [specifier, marker] of [["${pkg.name}/theme/tokens.css", "--fx-canvas"], ["${pkg.name}/layout/layout.css", ".fx-dock"]]) {
+for (const [specifier, marker] of [["${pkg.name}/theme/tokens.css", "--fx-canvas"], ["${pkg.name}/layout/layout.css", ".fx-dock"], ["${pkg.name}/menu/menu.css", ".fx-menu-panel"], ["${pkg.name}/fonts/fonts.css", "Geist-Variable.woff2"]]) {
   const file = new URL(import.meta.resolve(specifier));
   if (!readFileSync(file, "utf8").includes(marker)) problems.push(specifier + " does not contain " + marker);
 }

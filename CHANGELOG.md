@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (preview branch preview/i36-app-menu, not released)
+
+- `@fawxzzy/app-kit/menu` and `menu/menu.css`: header drop-down main menu (`createAppMenu`): hamburger to X, 216px panel, 44px icon rows, outside tap / Escape / pick close, focus return, arrow keys, Tab containment, content frozen behind (inert + scroll lock), quick icon buttons while open, reduced motion.
+- `layout`: `holdScrollLock()` (reference-counted `html[data-fx-scroll-lock]`) for sheets, menus and dialogs.
+- `fonts/fonts.css`: self-hosted Geist + Geist Mono variable fonts (OFL 1.1).
+
 ## 0.1.0 - 2026-12-29
 
 First release.

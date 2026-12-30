@@ -95,3 +95,24 @@ export function initLayout(options: InitLayoutOptions = {}): () => void {
     win.removeEventListener("orientationchange", syncAll);
   };
 }
+
+const scrollLocks = new WeakMap<Document, number>();
+
+/**
+ * Freezes the scrolling content behind an overlay (sheet, menu, dialog): sets html[data-fx-scroll-lock] while at
+ * least one hold is active (layout.css stops .fx-content scrolling and touch scrolling). Reference-counted, so a
+ * sheet opened from a menu releases cleanly. Returns the release function (idempotent).
+ */
+export function holdScrollLock(doc: Document = document): () => void {
+  const count = (scrollLocks.get(doc) ?? 0) + 1;
+  scrollLocks.set(doc, count);
+  doc.documentElement.setAttribute("data-fx-scroll-lock", "");
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    const left = Math.max(0, (scrollLocks.get(doc) ?? 1) - 1);
+    scrollLocks.set(doc, left);
+    if (left === 0) doc.documentElement.removeAttribute("data-fx-scroll-lock");
+  };
+}

@@ -142,3 +142,10 @@ body {
     animation: none !important;
   }
 }
+
+/* holdScrollLock(): an overlay is open, the content behind does not scroll. */
+:root[data-fx-scroll-lock] .fx-content {
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}

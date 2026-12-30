@@ -5,7 +5,8 @@
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "**/*.woff2"
   ],
   "engines": {
     "node": ">=22"
@@ -34,6 +35,12 @@
       "types": "./dist/install/index.d.ts",
       "import": "./dist/install/index.js"
     },
+    "./menu": {
+      "types": "./dist/menu/index.d.ts",
+      "import": "./dist/menu/index.js"
+    },
+    "./menu/menu.css": "./dist/menu/menu.css",
+    "./fonts/fonts.css": "./dist/fonts/fonts.css",
     "./push": {
       "types": "./dist/push/index.d.ts",
       "import": "./dist/push/index.js"

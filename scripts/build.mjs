@@ -28,10 +28,10 @@ function* walk(dir) {
 
 let copied = 0;
 for (const file of walk(src)) {
-  if (!file.endsWith(".css")) continue;
+  if (!/\.(css|woff2|txt)$/.test(file)) continue;
   const target = path.join(dist, path.relative(src, file));
   mkdirSync(path.dirname(target), { recursive: true });
   cpSync(file, target);
   copied += 1;
 }
-console.log(`[build] tsc done, copied ${copied} css file(s) to dist/`);
+console.log(`[build] tsc done, copied ${copied} asset file(s) (css, fonts, licence) to dist/`);
