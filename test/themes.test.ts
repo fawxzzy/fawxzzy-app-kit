@@ -146,6 +146,20 @@ describe("design files (src/themes/<name>.css)", () => {
         expect(unknown).toEqual([]);
       });
 
+      it("light subtle ink (captions, placeholders) meets WCAG AA 4.5:1 on every light surface", () => {
+        const light = declarations(block(css, `${root}[data-theme="light"]`) ?? "");
+        const rgb = (token: string) => (light.get(token) ?? "").split(" ").map(Number) as [number, number, number];
+        const channel = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        const lum = ([r, g, b]: [number, number, number]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+        const ratio = (a: [number, number, number], b: [number, number, number]) => {
+          const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
+          return (hi + 0.05) / (lo + 0.05);
+        };
+        for (const surface of ["canvas", "canvas-deep", "panel", "panel-strong", "card"]) {
+          expect(ratio(rgb("subtle"), rgb(surface)), `subtle on ${surface}`).toBeGreaterThanOrEqual(4.5);
+        }
+      });
+
       it("writes colour tokens as RGB triplets", () => {
         for (const [token, value] of declarations(css)) {
           if (COLOUR_TOKENS.includes(token)) expect(value, `--fx-${token}`).toMatch(/^\d{1,3} \d{1,3} \d{1,3}$/);

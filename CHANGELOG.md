@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Fixes from the Finance screen review (2026-12-31). No version bump in this change: tagging is a release step.
+
+- `menu`: `.fx-menu-quick` is always laid out (`visibility` toggles instead of `display`), so opening the menu no longer narrows the header title (Finance `/spending` title went 190px to 167px at 390px wide and 149px to 97px at 320px).
+- `themes/vault.css`: light `--fx-subtle` `110 109 104` to `100 99 94` (#64635e): 5.4:1 on canvas, 6.0 card, 5.7 panel-strong, 4.9 canvas-deep (was 4.7 / 5.1 / 4.9 / 4.2). Dark unchanged. A test now holds light subtle at AA on every light surface.
+- `layout`: light-mode placeholders under a design use `--fx-subtle` at full opacity (the browser default grey was 4.15:1 on the light canvas). Dark mode and the no-design base theme keep the browser default.
+
 ## 0.2.0 - 2026-12-31
 
 Breaking (minor bump while 0.x): `DESIGN_NAMES` is now `["vault"]`; the four earlier design overlays (ledger, paper, mono, bold) are removed. Vault (warm graphite dark default, Paper daylight light mode) is the one design.
