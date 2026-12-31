@@ -73,6 +73,75 @@
 
   --fx-touch-target-min: 44px;
   --fx-touch-target-preferred: 56px;
+
+  /*
+   * Structural tokens (the design contract, STRUCTURAL_TOKENS in ./design.ts). Defaults are today's values, so
+   * nothing moves until a design file (../themes/<name>.css, selected by data-fx-design on <html>) sets them.
+   * The type scale, weights, leading, fonts and motion durations above are part of the same contract;
+   * --fx-header-h and --fx-screen-gutter live in layout.css, the --fx-menu-* geometry in menu.css.
+   */
+  --fx-text-2xs: 0.625rem;
+  --fx-text-3xs: 0.5625rem;
+
+  /* Radius per surface. --fx-radius-card (24px) is the older large-card step; card surfaces use --fx-shape-card. */
+  --fx-shape-card: var(--fx-radius-panel);
+  --fx-shape-control: var(--fx-radius-control);
+  --fx-shape-sheet: var(--fx-radius-sheet);
+  --fx-shape-chip: var(--fx-radius-round);
+  --fx-shape-menu: 10px;
+  --fx-shape-menu-item: 7px;
+  --fx-shape-marker: 3px;
+
+  /* Density */
+  --fx-row-h: var(--fx-touch-target-preferred);
+  --fx-row-pad-y: var(--fx-space-2);
+  --fx-row-pad-x: var(--fx-space-3);
+  --fx-row-gap: var(--fx-space-2);
+  --fx-card-pad: var(--fx-space-3);
+  --fx-section-gap: var(--fx-space-5);
+  --fx-bar-h: 6px;
+  --fx-tone-bar: 4px;
+
+  /* Elevation per surface (shadow values follow the light/dark --fx-shadow-* above) */
+  --fx-elev-card: none;
+  --fx-elev-raised: none;
+  --fx-elev-sheet: none;
+  /* Sunken wells (inputs, tracks, calendar well): none = today's flat look. */
+  --fx-elev-sunken: none;
+  --fx-elev-menu: var(--fx-shadow-raised), 0 0 0 1px rgb(var(--fx-accent) / 0.08), 0 0 24px rgb(var(--fx-glow) / 0.12);
+
+  /* Card surface hooks (rows and list cards) */
+  --fx-card-border: var(--fx-stroke-hairline) solid rgb(var(--fx-stroke) / 0.6);
+  --fx-card-bg: rgb(var(--fx-card));
+  --fx-card-blur: none;
+  --fx-divider: var(--fx-stroke-hairline) solid rgb(var(--fx-stroke) / 0.6);
+  --fx-scrim-sheet: rgb(var(--fx-canvas-deep) / 0.6);
+  --fx-scrim-menu: rgb(var(--fx-canvas-deep) / 0.42);
+
+  /* Type: families per role, case, tracking, number style, the two named sizes */
+  --fx-font-display: var(--fx-font-sans);
+  --fx-font-numeric: var(--fx-font-sans);
+  --fx-numeric: tabular-nums;
+  --fx-case-heading: uppercase;
+  --fx-case-caption: uppercase;
+  --fx-tracking-heading: 0.06em;
+  --fx-tracking-caption: 0.04em;
+  --fx-title-size: var(--fx-text-xl);
+  --fx-number-size: var(--fx-text-3xl);
+
+  /* Icons (CSS beats the SVG presentation attributes, so no markup change is needed) */
+  --fx-icon-size: 22px;
+  --fx-icon-size-sm: 20px;
+  --fx-icon-stroke: 2;
+
+  /* Motion: easings, press feedback, slide distances (durations are --fx-motion-* above) */
+  --fx-ease-standard: ease;
+  --fx-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --fx-ease-fade: ease-out;
+  --fx-press-scale: 0.97;
+  --fx-press-filter: brightness(1.12);
+  --fx-sheet-rise: 24px;
+  --fx-menu-rise: 10px;
 }
 
 :root[data-theme="dark"] {

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parsePackJson } from "./pack-json.mjs";
@@ -31,15 +31,28 @@ const problems = [];
 for (const target of targets) {
   const rel = target.replace(/^\.\//, "");
   if (rel === "package.json") continue;
+  if (rel.includes("*")) {
+    // Subpath pattern ("./themes/*.css"): at least one shipped file must match, and every design source must ship.
+    const [head, tail] = rel.split("*");
+    const matches = [...shipped].filter((file) => file.startsWith(head) && file.endsWith(tail) && !file.slice(head.length).includes("/"));
+    if (matches.length === 0) problems.push(`export pattern matches nothing in the packed tarball: ${rel}`);
+    const srcDir = path.join(root, head.replace(/^dist\//, "src/"));
+    if (existsSync(srcDir)) {
+      for (const entry of readdirSync(srcDir).filter((name) => name.endsWith(tail))) {
+        if (!shipped.has(`${head}${entry}`)) problems.push(`pattern source not packed: ${head}${entry}`);
+      }
+    }
+    continue;
+  }
   if (!existsSync(path.join(root, rel))) problems.push(`export target missing on disk: ${rel}`);
   if (!shipped.has(rel)) problems.push(`export target not in the packed tarball: ${rel}`);
 }
-for (const subpath of ["auth", "theme", "layout", "install", "push"]) {
+for (const subpath of ["auth", "theme", "layout", "install", "push", "menu"]) {
   for (const required of [`dist/${subpath}/index.js`, `dist/${subpath}/index.d.ts`]) {
     if (!shipped.has(required)) problems.push(`required file not packed: ${required}`);
   }
 }
-for (const css of ["dist/theme/tokens.css", "dist/layout/layout.css"]) {
+for (const css of ["dist/theme/tokens.css", "dist/layout/layout.css", "dist/menu/menu.css", "dist/fonts/fonts.css", "dist/fonts/Geist-Variable.woff2", "dist/fonts/GeistMono-Variable.woff2", "dist/fonts/OFL.txt", "dist/theme/design.js", "dist/theme/design.d.ts", ...["vault"].map((name) => `dist/themes/${name}.css`)]) {
   if (!shipped.has(css)) problems.push(`required css not packed: ${css}`);
 }
 if ([...shipped].some((file) => file.startsWith("src/") || file.startsWith("test/"))) {

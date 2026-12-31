@@ -5,12 +5,12 @@ Framework-free TypeScript, ESM only, no runtime dependencies. Works with Vite, R
 ## Install
 
 ```sh
-npm i github:fawxzzy/fawxzzy-app-kit#v0.1.0
+npm i github:fawxzzy/fawxzzy-app-kit#v0.2.0
 ```
 
 The package builds `dist/` in its `prepare` script when installed from git, so the consumer needs Node 22 and a working `npm`. Pin the tag; do not track `main`.
 
-Subpaths: `auth`, `theme`, `layout`, `install`, `push`, plus two stylesheets (`theme/tokens.css`, `layout/layout.css`). Nothing else is importable.
+Subpaths: `auth`, `theme`, `layout`, `menu`, `install`, `push`, plus four stylesheets (`theme/tokens.css`, `layout/layout.css`, `menu/menu.css`, `fonts/fonts.css`). Nothing else is importable.
 
 ## Page setup
 
@@ -83,6 +83,10 @@ To avoid a flash, run `initTheme()` in an inline script in `<head>` or before th
 
 Exports: `applyTheme`, `getStoredTheme`, `initTheme`, `resolveTheme`, `isThemeMode`, `DEFAULT_THEME_STORAGE_KEY`, types `ThemeMode`, `ResolvedTheme`, `ThemeRuntime`.
 
+### Designs (structural looks, separate from light/dark)
+
+A design changes shape, density, elevation, type, icons and motion, not only colour. It is one file per design, `@fawxzzy/app-kit/themes/<name>.css` (names in `DESIGN_NAMES`; the i42 preview ships only vault), selected by `data-fx-design="<name>"` on `<html>`; `data-theme` keeps meaning light/dark. Each file overrides the structural tokens listed in `STRUCTURAL_TOKENS` (defaults in tokens.css are today's look) and may set colour tokens per mode. Apps style surfaces with the tokens (`border-radius: var(--fx-shape-card)`, `box-shadow: var(--fx-elev-card)`), never with per-design CSS copied into the app. Load a design file only while it is picked (dynamic `import()`), then call `applyDesign(name)`; `applyDesign(null)` returns to the default look. Fonts for a design are self-hosted OFL woff2 under `themes/fonts/<name>/`, declared in that design's file.
+
 ## layout
 
 ```html
@@ -101,7 +105,37 @@ const stop = initLayout({ dock: document.querySelector<HTMLElement>(".fx-dock") 
 
 `initLayout` sets `data-display-mode="standalone|browser"` on `<html>`, publishes the dock's measured height as `--fx-dock-measured-h`, and the visual viewport as `--fx-vv-top` / `--fx-vv-height`. The shell is sized with `100dvh`, never `100vh`, `innerHeight` or `visualViewport.height` (it under-reports in iOS standalone and shows a gap under the home indicator). Floating UI that must sit above the dock uses `.fx-above-dock`; pages without a dock can add `.fx-safe-bleed`.
 
-Exports: `initLayout`, `isStandaloneDisplay`, types `InitLayoutOptions`, `LayoutRuntime`.
+Exports: `initLayout`, `isStandaloneDisplay`, `holdScrollLock`, types `InitLayoutOptions`, `LayoutRuntime`.
+
+`holdScrollLock()` freezes `.fx-content` behind an overlay (sheet, menu, dialog): it sets `html[data-fx-scroll-lock]` while at least one hold is active and returns the release function. Reference-counted, so a sheet opened over the menu releases cleanly.
+
+## menu (header drop-down main menu)
+
+DOM port of Mazer's header drop-down (hamburger turns into X, 216px panel of 44px icon rows under it) and of Fitness's removed `AppNav`. The app renders the markup; the controller adds behaviour.
+
+```ts
+import "@fawxzzy/app-kit/menu/menu.css";
+import { createAppMenu } from "@fawxzzy/app-kit/menu";
+
+const menu = createAppMenu({
+  toggle,                 // <button class="fx-menu-toggle"><span class="fx-menu-bars"><span></span><span></span><span></span></span></button>
+  panel,                  // <nav class="fx-menu-panel"> with <a class="fx-menu-item"> rows (+ <hr class="fx-menu-sep"> above Settings)
+  freeze: [content, dock],// made inert while open
+  inside: [quick],        // .fx-menu-quick icon buttons shown left of the X while open
+});
+```
+
+Behaviour: toggle click opens/closes (`aria-expanded`, `aria-controls`, `data-state`), outside tap / Escape / a row pick / the X close it, Escape and the X return focus to the toggle, the current row (`aria-current="page"`) or the first row gets focus on open, ArrowUp/ArrowDown/Home/End move between rows, Tab stays inside, the content behind is frozen (`inert` + `holdScrollLock`). The panel is placed from the toggle's measured rect (`--fx-menu-top`, `--fx-menu-right`). An outside tap only closes the menu: it never reaches the content behind. Optional `.fx-menu-scrim` dims the page. Reduced motion turns the animation off.
+
+Exports: `createAppMenu`, `MENU_ITEM_SELECTOR`, `MENU_GAP_PX`, `MENU_EDGE_PX`, types `AppMenuOptions`, `AppMenuController`.
+
+## fonts
+
+```ts
+import "@fawxzzy/app-kit/fonts/fonts.css";
+```
+
+Self-hosts Geist and Geist Mono (variable woff2, weights 100-900, `font-display: swap`; geist@1.10.0, SIL OFL 1.1, `fonts/OFL.txt`), the families `--fx-font-sans` / `--fx-font-mono` name first. Without this import those names fall back to the system font. Next.js apps can keep `next/font`.
 
 ## install
 

@@ -1,3 +1,6 @@
+export { applyDesign, DESIGN_ATTRIBUTE, DESIGN_NAMES, isDesignName, STRUCTURAL_TOKENS } from "./design.js";
+export type { DesignName, DesignRuntime } from "./design.js";
+
 export type ThemeMode = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 

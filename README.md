@@ -2,7 +2,7 @@
 
 Shared pieces for Fawxzzy apps: account sign-in through account.fawxzzy.com, theme tokens, layout, install and web push helpers. Apps import this package; they never copy its code.
 
-Framework-free TypeScript, ESM, no runtime dependencies. Current version: 0.1.0.
+Framework-free TypeScript, ESM, no runtime dependencies. Current version: 0.2.0.
 
 | Import | What it gives you |
 | --- | --- |
@@ -15,7 +15,7 @@ Framework-free TypeScript, ESM, no runtime dependencies. Current version: 0.1.0.
 | `@fawxzzy/app-kit/push` | Web Push client helpers: support check, subscribe, unsubscribe |
 
 ```sh
-npm i github:fawxzzy/fawxzzy-app-kit#v0.1.0
+npm i github:fawxzzy/fawxzzy-app-kit#v0.2.0
 ```
 
 - How to use each subpath: [docs/USAGE.md](docs/USAGE.md)

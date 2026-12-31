@@ -1,0 +1,286 @@
+/*
+ * Header drop-down main menu (pairs with createAppMenu in ./index.ts). Tokens via --fx-*; import after
+ * theme/tokens.css and layout/layout.css.
+ *
+ * Markup:
+ *   <header class="fx-header">
+ *     ...title / back...
+ *     <div class="fx-menu-quick">  (icon-only buttons, visible only while the menu is open)
+ *     <button class="fx-menu-toggle"><span class="fx-menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
+ *   </header>
+ *   <div class="fx-menu-scrim" aria-hidden="true"></div>
+ *   <nav class="fx-menu-panel" aria-label="Main">
+ *     <a class="fx-menu-item" href="/" aria-current="page"><svg class="fx-menu-icon"/>Cycle</a>
+ *     <hr class="fx-menu-sep" />            (hairline above Settings)
+ *   </nav>
+ * Geometry from Mazer's menu: 216px panel, 44px rows, 6px vertical padding, icon 20 at x 26, label at 48, 15px label,
+ * 4px gap under the toggle, 8px edge margin, radius 10; open 180ms, close 140ms, slide 10px, ease-out.
+ */
+
+:root {
+  --fx-menu-width: 216px;
+  --fx-menu-radius: var(--fx-shape-menu, 10px);
+  --fx-menu-row-h: max(44px, var(--fx-touch-target-min, 44px));
+  --fx-menu-open-ms: 180ms;
+  --fx-menu-close-ms: var(--fx-motion-press, 140ms);
+  --fx-menu-ease: var(--fx-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --fx-menu-font-size: 15px;
+  --fx-menu-border: rgb(var(--fx-accent, 174 203 169) / 0.45);
+  --fx-menu-z: 40;
+  /* Current row and icon chip (defaults = today's look: accent tint row, bare 20px icon). */
+  --fx-menu-current-bg: rgb(var(--fx-accent, 174 203 169) / 0.13);
+  --fx-menu-current-ink: rgb(var(--fx-accent, 174 203 169));
+  --fx-menu-current-icon-bg: var(--fx-menu-icon-chip-bg);
+  --fx-menu-icon-chip-bg: transparent;
+  --fx-menu-icon-chip-radius: 0px;
+  --fx-menu-icon-chip-size: var(--fx-icon-size-sm, 20px);
+}
+
+/* While the menu is open the header (title, quick buttons, the X) sits above the scrim, so the scrim never dims
+   the controls that close or act on the menu. layout.css gives .fx-header z-index 2, which is a stacking context
+   that would otherwise trap the quick buttons and the toggle under the scrim (z 40). */
+:root[data-fx-menu="open"] .fx-header {
+  z-index: calc(var(--fx-menu-z) + 2);
+}
+
+/* The content behind stops scrolling through the shared holdScrollLock() rule in layout.css. */
+
+.fx-menu-toggle {
+  position: relative;
+  z-index: calc(var(--fx-menu-z) + 2);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--fx-touch-target-min, 44px);
+  height: var(--fx-touch-target-min, 44px);
+  margin-inline-end: calc(var(--fx-space-2, 8px) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--fx-radius-round, 999px);
+  background: transparent;
+  color: rgb(var(--fx-text, 245 245 247));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--fx-motion-instant, 90ms) var(--fx-ease-standard, ease), transform var(--fx-motion-instant, 90ms) var(--fx-ease-standard, ease);
+}
+
+.fx-menu-toggle:active {
+  background: rgb(var(--fx-text, 245 245 247) / 0.12);
+  transform: scale(0.94);
+}
+
+.fx-menu-toggle[data-state="open"] {
+  background: rgb(var(--fx-accent, 174 203 169) / 0.14);
+  color: rgb(var(--fx-accent, 174 203 169));
+}
+
+.fx-menu-toggle:focus-visible,
+.fx-menu-item:focus-visible,
+.fx-menu-quick > *:focus-visible {
+  outline: var(--fx-stroke-focus, 3px) solid rgb(var(--fx-accent, 174 203 169));
+  outline-offset: -3px;
+}
+
+.fx-menu-bars {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 14px;
+}
+
+.fx-menu-bars > span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--fx-menu-open-ms) var(--fx-menu-ease), opacity var(--fx-menu-close-ms) var(--fx-ease-standard, ease);
+}
+
+.fx-menu-bars > span:nth-child(1) { top: 0; }
+.fx-menu-bars > span:nth-child(2) { top: 6px; }
+.fx-menu-bars > span:nth-child(3) { top: 12px; }
+
+.fx-menu-toggle[data-state="open"] .fx-menu-bars > span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.fx-menu-toggle[data-state="open"] .fx-menu-bars > span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
+.fx-menu-toggle[data-state="open"] .fx-menu-bars > span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* Icon-only header buttons that sit left of the X while the menu is open (Mazer: Guide and Sound chips). */
+.fx-menu-quick {
+  display: none;
+  align-items: center;
+  gap: var(--fx-space-1, 4px);
+  position: relative;
+  z-index: calc(var(--fx-menu-z) + 2);
+}
+
+:root[data-fx-menu="open"] .fx-menu-quick {
+  display: inline-flex;
+  animation: fx-menu-fade var(--fx-menu-open-ms) var(--fx-menu-ease);
+}
+
+.fx-menu-quick > * {
+  display: inline-grid;
+  place-items: center;
+  width: var(--fx-touch-target-min, 44px);
+  height: var(--fx-touch-target-min, 44px);
+  padding: 0;
+  border: var(--fx-stroke-hairline, 1px) solid rgb(var(--fx-stroke, 70 70 76) / 0.8);
+  border-radius: var(--fx-radius-round, 999px);
+  background: rgb(var(--fx-panel-strong, 28 28 32));
+  color: rgb(var(--fx-text, 245 245 247));
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fx-menu-quick > *:active {
+  background: rgb(var(--fx-accent, 174 203 169) / 0.2);
+  transform: scale(0.94);
+}
+
+.fx-menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fx-menu-z);
+  background: var(--fx-scrim-menu, rgb(var(--fx-canvas-deep, 5 6 7) / 0.42));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fx-menu-close-ms) var(--fx-ease-standard, ease);
+}
+
+:root[data-fx-menu="open"] .fx-menu-scrim {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: var(--fx-menu-open-ms);
+}
+
+.fx-menu-panel {
+  position: fixed;
+  top: var(--fx-menu-top, calc(var(--fx-safe-top, 0px) + var(--fx-header-h, 56px) + 4px));
+  right: max(var(--fx-menu-right, 8px), calc(8px + var(--fx-safe-right, 0px)));
+  z-index: calc(var(--fx-menu-z) + 1);
+  box-sizing: border-box;
+  width: min(var(--fx-menu-width), calc(100vw - 16px - var(--fx-safe-left, 0px) - var(--fx-safe-right, 0px)));
+  max-height: calc(100dvh - var(--fx-menu-top, 64px) - 8px - var(--fx-safe-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 6px 0;
+  border: var(--fx-stroke-hairline, 1px) solid var(--fx-menu-border);
+  border-radius: var(--fx-menu-radius);
+  /* Solid on purpose: a translucent, blurred-backdrop panel let page text ghost through in WebKit. */
+  background: rgb(var(--fx-panel-strong, 28 28 32));
+  box-shadow: var(--fx-elev-menu, var(--fx-shadow-raised, 0 18px 44px rgba(0, 0, 0, 0.3)), 0 0 0 1px rgb(var(--fx-accent, 174 203 169) / 0.08),
+    0 0 24px rgb(var(--fx-glow, 174 203 169) / 0.12));
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(var(--fx-menu-rise, 10px) * -1));
+  pointer-events: none;
+  transition: opacity var(--fx-menu-close-ms) var(--fx-ease-standard, ease), transform var(--fx-menu-close-ms) var(--fx-ease-standard, ease),
+    visibility 0s linear var(--fx-menu-close-ms);
+}
+
+.fx-menu-panel[data-state="open"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity var(--fx-menu-open-ms) var(--fx-menu-ease), transform var(--fx-menu-open-ms) var(--fx-menu-ease),
+    visibility 0s;
+}
+
+.fx-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: calc(100% - 8px);
+  min-height: var(--fx-menu-row-h);
+  margin: 0 4px;
+  padding: 0 14px 0 16px;
+  border: 0;
+  border-radius: var(--fx-shape-menu-item, 7px);
+  background: transparent;
+  color: rgb(var(--fx-text, 245 245 247));
+  font: inherit;
+  font-size: var(--fx-menu-font-size);
+  font-weight: var(--fx-weight-medium, 500);
+  line-height: var(--fx-leading-tight, 1.2);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fx-menu-icon {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--fx-menu-icon-chip-size);
+  height: var(--fx-menu-icon-chip-size);
+  padding: calc((var(--fx-menu-icon-chip-size) - var(--fx-icon-size-sm, 20px)) / 2);
+  border-radius: var(--fx-menu-icon-chip-radius);
+  background: var(--fx-menu-icon-chip-bg);
+  color: rgb(var(--fx-muted, 174 174 182));
+}
+
+.fx-menu-item[aria-current="page"] {
+  background: var(--fx-menu-current-bg);
+  color: var(--fx-menu-current-ink);
+}
+
+.fx-menu-item[aria-current="page"] .fx-menu-icon {
+  background: var(--fx-menu-current-icon-bg);
+  color: currentColor;
+}
+
+.fx-menu-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: var(--fx-shape-marker, 3px);
+  background: rgb(var(--fx-accent, 174 203 169));
+}
+
+.fx-menu-item:active {
+  background: rgb(var(--fx-text, 245 245 247) / 0.1);
+}
+
+@media (hover: hover) {
+  .fx-menu-item:hover {
+    background: rgb(var(--fx-text, 245 245 247) / 0.06);
+  }
+  .fx-menu-toggle:hover {
+    background: rgb(var(--fx-text, 245 245 247) / 0.08);
+  }
+}
+
+.fx-menu-sep {
+  height: 0;
+  margin: 6px 12px;
+  border: 0;
+  border-top: var(--fx-stroke-hairline, 1px) solid rgb(var(--fx-stroke, 70 70 76) / 0.7);
+}
+
+@keyframes fx-menu-fade {
+  from { opacity: 0; transform: translateX(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-menu-toggle,
+  .fx-menu-bars > span,
+  .fx-menu-panel,
+  .fx-menu-panel[data-state="open"],
+  .fx-menu-scrim,
+  .fx-menu-quick {
+    transition: none !important;
+    animation: none !important;
+  }
+}
