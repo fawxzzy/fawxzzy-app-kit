@@ -5,7 +5,7 @@ Framework-free TypeScript, ESM only, no runtime dependencies. Works with Vite, R
 ## Install
 
 ```sh
-npm i github:fawxzzy/fawxzzy-app-kit#v0.1.0
+npm i github:fawxzzy/fawxzzy-app-kit#v0.2.0
 ```
 
 The package builds `dist/` in its `prepare` script when installed from git, so the consumer needs Node 22 and a working `npm`. Pin the tag; do not track `main`.
