@@ -1,111 +1,194 @@
 /*
- * Design "vault" (@fawxzzy/app-kit/themes/vault.css). STUB: every value below is today's default, so the
- * design looks exactly like no design until its worker changes them.
- * Selected by data-fx-design="vault" on <html>; data-theme stays the light/dark mode. Tokens only (no app class
- * selectors; app-specific rules live in the app's own design overlay). The contract is STRUCTURAL_TOKENS in
- * src/theme/design.ts: every token there is declared below (a kit test fails if one is missing or unknown).
- * Fonts: self-hosted SIL OFL woff2 under ./fonts/vault/ with its licence text, declared here, never a CDN:
- *   @font-face { font-family: "Name"; src: url("./fonts/vault/Name.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
- * A face downloads only when text uses it, and apps load this file only while the design is picked.
+ * Design "vault" (@fawxzzy/app-kit/themes/vault.css). Concept: THE STRONGBOX. Every surface is a machined graphite
+ * slab lit from the top left: a hairline highlight on the top/left edge, a hard shadow under the bottom/right edge.
+ * Three elevations, used everywhere and nowhere else: raised (cards, rows, buttons), sunken (inputs, tracks, the
+ * calendar well; app overlay, from the same light), lit (the primary action and the active item: a lime edge light).
+ * Selected by data-fx-design="vault" on <html>; data-theme stays the light/dark mode. Tokens only.
+ *
+ * Colour rule (dark, primary mode). Six roles, each with a place it may sit:
+ *   graphite  canvas #0c0c0d < panel #161618 < card #1b1b1e < panel-strong #222225  page, header, slabs, sheet/menu
+ *   steel     stroke #45454a                                    hairline edges only, never text
+ *   ink       text #ecebe6, muted #a3a29c (grey from icon #6e6d69, lifted), subtle #8a8984   text on graphite
+ *   lime      accent #b3ed37 (icon)   LED status dots, the lit edge of the primary action, focus ring, active item;
+ *             lime text only for quiet actions on graphite (14:1); near-black text on a lime fill (14:1)
+ *   gold      icon coin #c9900c        rim light on the ONE hero figure per screen (app overlay owns it), never fills
+ *   status    success #5ccbbd (teal), warning #f0904a (orange), danger #ff6470, info #7aa8ff: none is lime or gold
+ * Light mode ("daylight vault", brushed titanium): same roles, lime becomes lime ink #58741b (4.9:1), gold becomes a
+ * rim only (gold text fails on light), shadows soften but keep the top-left light.
+ * Focus: 2px lime ring 3px off the slab plus a soft lime halo (an LED coming on), in both modes (lime ink in light).
+ * Type: Archivo 600/800 (display, every money figure, tabular), Manrope 400/600/700 (body), IBM Plex Mono 500
+ * (engraved serial labels: group titles, captions; uppercase, tracked). Static OFL woff2, latin subset.
+ * Shape: cards 22px, controls 14px, sheet 28px, chips 8px. Motion: one ease-out family 260-320ms; slabs settle in
+ * staggered, the sheet rises, LEDs fade on. Press = the slab sinks 1px (transform + shadow only).
  */
+
+@font-face { font-family: "Vault Archivo"; src: url("./fonts/vault/Archivo-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Vault Archivo"; src: url("./fonts/vault/Archivo-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Vault Manrope"; src: url("./fonts/vault/Manrope-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Vault Manrope"; src: url("./fonts/vault/Manrope-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Vault Manrope"; src: url("./fonts/vault/Manrope-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Vault Plex Mono"; src: url("./fonts/vault/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 
 /* Structure (both modes) */
 :root[data-fx-design="vault"] {
   /* Radius per surface */
-  --fx-shape-card: var(--fx-radius-panel);
-  --fx-shape-control: var(--fx-radius-control);
-  --fx-shape-sheet: var(--fx-radius-sheet);
-  --fx-shape-chip: var(--fx-radius-round);
-  --fx-shape-menu: 10px;
-  --fx-shape-menu-item: 7px;
-  --fx-shape-marker: 3px;
+  --fx-shape-card: 22px;
+  --fx-shape-control: 14px;
+  --fx-shape-sheet: 28px;
+  --fx-shape-chip: 8px;
+  --fx-shape-menu: 22px;
+  --fx-shape-menu-item: 14px;
+  --fx-shape-marker: 999px;
 
-  /* Density */
-  --fx-row-h: var(--fx-touch-target-preferred);
-  --fx-row-pad-y: var(--fx-space-2);
-  --fx-row-pad-x: var(--fx-space-3);
-  --fx-row-gap: var(--fx-space-2);
-  --fx-card-pad: var(--fx-space-3);
-  --fx-section-gap: var(--fx-space-5);
-  --fx-header-h: 56px;
+  /* Density (medium) */
+  --fx-row-h: 64px;
+  --fx-row-pad-y: 10px;
+  --fx-row-pad-x: 18px;
+  --fx-row-gap: 10px;
+  --fx-card-pad: 18px;
+  --fx-section-gap: 30px;
+  --fx-header-h: 60px;
   --fx-screen-gutter: 16px;
-  --fx-bar-h: 6px;
-  --fx-tone-bar: 4px;
+  --fx-bar-h: 8px;
+  --fx-tone-bar: 3px;
 
-  /* Elevation */
-  --fx-elev-card: none;
-  --fx-elev-raised: none;
-  --fx-elev-sheet: none;
-  --fx-elev-menu: var(--fx-shadow-raised), 0 0 0 1px rgb(var(--fx-accent) / 0.08), 0 0 24px rgb(var(--fx-glow) / 0.12);
+  /* Elevation: raised slab, lit slab (primary / active), sheet, menu. Light from the top left. */
+  --fx-elev-card: inset 1px 1px 0 rgb(255 255 255 / 0.055), inset -1px -1px 0 rgb(0 0 0 / 0.45), 0 1px 0 rgb(0 0 0 / 0.55), 0 14px 26px -16px rgb(0 0 0 / 0.95);
+  --fx-elev-raised: inset 1px 1px 0 rgb(255 255 255 / 0.4), inset -1px -1px 0 rgb(0 0 0 / 0.25), 0 0 0 1px rgb(var(--fx-accent-strong)), 0 0 18px -2px rgb(var(--fx-glow) / 0.35), 0 10px 20px -12px rgb(0 0 0 / 0.9);
+  --fx-elev-sheet: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 -24px 48px -12px rgb(0 0 0 / 0.8);
+  --fx-elev-menu: inset 1px 1px 0 rgb(255 255 255 / 0.07), inset -1px -1px 0 rgb(0 0 0 / 0.5), 0 2px 0 rgb(0 0 0 / 0.6), 0 26px 50px -18px rgb(0 0 0 / 0.95);
 
   /* Card surface, dividers, scrims */
-  --fx-card-border: var(--fx-stroke-hairline) solid rgb(var(--fx-stroke) / 0.6);
-  --fx-card-bg: rgb(var(--fx-card));
+  --fx-card-border: 1px solid rgb(var(--fx-stroke) / 0.55);
+  --fx-card-bg: linear-gradient(162deg, rgb(var(--fx-panel-strong)) 0%, rgb(var(--fx-card)) 46%, rgb(var(--fx-panel)) 100%);
   --fx-card-blur: none;
-  --fx-divider: var(--fx-stroke-hairline) solid rgb(var(--fx-stroke) / 0.6);
-  --fx-scrim-sheet: rgb(var(--fx-canvas-deep) / 0.6);
-  --fx-scrim-menu: rgb(var(--fx-canvas-deep) / 0.42);
+  --fx-divider: 1px solid rgb(var(--fx-stroke) / 0.55);
+  --fx-scrim-sheet: rgb(var(--fx-canvas-deep) / 0.74);
+  --fx-scrim-menu: rgb(var(--fx-canvas-deep) / 0.58);
 
   /* Type */
-  --fx-font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
-  --fx-font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
-  --fx-font-display: var(--fx-font-sans);
-  --fx-font-numeric: var(--fx-font-sans);
-  --fx-text-3xs: 0.5625rem;
-  --fx-text-2xs: 0.625rem;
+  --fx-font-sans: "Vault Manrope", ui-sans-serif, system-ui, sans-serif;
+  --fx-font-mono: "Vault Plex Mono", ui-monospace, monospace;
+  --fx-font-display: "Vault Archivo", "Vault Manrope", ui-sans-serif, system-ui, sans-serif;
+  --fx-font-numeric: "Vault Archivo", "Vault Manrope", ui-sans-serif, system-ui, sans-serif;
+  --fx-text-3xs: 0.625rem;
+  --fx-text-2xs: 0.6875rem;
   --fx-text-xs: 0.75rem;
   --fx-text-sm: 0.875rem;
   --fx-text-base: 1rem;
   --fx-text-lg: 1.125rem;
-  --fx-text-xl: 1.25rem;
-  --fx-text-2xl: 1.5rem;
-  --fx-text-3xl: 1.875rem;
-  --fx-text-4xl: 2.25rem;
-  --fx-leading-tight: 1.2;
+  --fx-text-xl: 1.3125rem;
+  --fx-text-2xl: 1.625rem;
+  --fx-text-3xl: 2rem;
+  --fx-text-4xl: 2.75rem;
+  --fx-leading-tight: 1.15;
   --fx-leading-normal: 1.5;
   --fx-weight-regular: 400;
-  --fx-weight-medium: 500;
+  --fx-weight-medium: 600;
   --fx-weight-bold: 700;
   --fx-numeric: tabular-nums;
   --fx-case-heading: uppercase;
   --fx-case-caption: uppercase;
-  --fx-tracking-heading: 0.06em;
-  --fx-tracking-caption: 0.04em;
-  --fx-title-size: var(--fx-text-xl);
-  --fx-number-size: var(--fx-text-3xl);
+  --fx-tracking-heading: 0.16em;
+  --fx-tracking-caption: 0.12em;
+  --fx-title-size: 1.375rem;
+  --fx-number-size: clamp(2.25rem, 10vw, 2.75rem);
 
-  /* Icons */
+  /* Icons: 1.75 stroke (drawn on tonal chips by the app overlay) */
   --fx-icon-size: 22px;
   --fx-icon-size-sm: 20px;
-  --fx-icon-stroke: 2;
+  --fx-icon-stroke: 1.75;
 
-  /* Motion */
+  /* Motion: one ease-out family, 260-320ms for surfaces */
   --fx-motion-instant: 90ms;
   --fx-motion-press: 140ms;
-  --fx-motion-panel: 220ms;
-  --fx-motion-emphasis: 420ms;
-  --fx-ease-standard: ease;
-  --fx-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --fx-ease-fade: ease-out;
-  --fx-press-scale: 0.97;
-  --fx-press-filter: brightness(1.12);
-  --fx-sheet-rise: 24px;
-  --fx-menu-rise: 10px;
+  --fx-motion-panel: 300ms;
+  --fx-motion-emphasis: 320ms;
+  --fx-ease-standard: cubic-bezier(0.25, 0.6, 0.3, 1);
+  --fx-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fx-ease-fade: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fx-press-scale: 0.985;
+  --fx-press-filter: brightness(0.96);
+  --fx-sheet-rise: 56px;
+  --fx-menu-rise: 8px;
 }
 
 /* Dark palette, also used when no data-theme is set and the system is dark. Colour tokens are RGB triplets. */
 :root[data-fx-design="vault"],
 :root[data-fx-design="vault"][data-theme="dark"] {
   color-scheme: dark;
+  --fx-canvas: 12 12 13;
+  --fx-canvas-deep: 5 5 6;
+  --fx-panel: 22 22 24;
+  --fx-panel-strong: 34 34 37;
+  --fx-card: 27 27 30;
+  --fx-stroke: 69 69 74;
+  --fx-text: 236 235 230;
+  --fx-muted: 163 162 156;
+  --fx-subtle: 138 137 132;
+  --fx-accent: 179 237 55;
+  --fx-accent-strong: 126 167 39;
+  --fx-on-accent: 12 12 13;
+  --fx-glow: 189 248 60;
+  --fx-success: 92 203 189;
+  --fx-warning: 240 144 74;
+  --fx-danger: 255 100 112;
+  --fx-info: 122 168 255;
 }
 
-/* Light palette */
+/* Light palette: brushed titanium, same light direction, softer shadows. */
 :root[data-fx-design="vault"][data-theme="light"] {
   color-scheme: light;
+  --fx-canvas: 226 226 222;
+  --fx-canvas-deep: 36 36 34;
+  --fx-panel: 236 236 232;
+  --fx-panel-strong: 247 247 244;
+  --fx-card: 242 242 238;
+  --fx-stroke: 158 158 152;
+  --fx-text: 22 22 21;
+  --fx-muted: 78 78 74;
+  --fx-subtle: 92 92 88;
+  --fx-accent: 88 116 27;
+  --fx-accent-strong: 69 91 21;
+  --fx-on-accent: 255 255 255;
+  --fx-glow: 126 167 39;
+  --fx-success: 18 112 100;
+  --fx-warning: 160 76 0;
+  --fx-danger: 184 28 48;
+  --fx-info: 36 86 186;
+  --fx-elev-card: inset 1px 1px 0 rgb(255 255 255 / 0.9), inset -1px -1px 0 rgb(0 0 0 / 0.06), 0 1px 0 rgb(0 0 0 / 0.12), 0 12px 22px -14px rgb(0 0 0 / 0.35);
+  --fx-elev-raised: inset 1px 1px 0 rgb(255 255 255 / 0.35), inset -1px -1px 0 rgb(0 0 0 / 0.2), 0 0 0 1px rgb(var(--fx-accent-strong)), 0 8px 16px -10px rgb(0 0 0 / 0.45);
+  --fx-elev-sheet: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 -20px 40px -14px rgb(0 0 0 / 0.3);
+  --fx-elev-menu: inset 1px 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(0 0 0 / 0.12), 0 22px 44px -18px rgb(0 0 0 / 0.4);
+  --fx-scrim-sheet: rgb(var(--fx-canvas-deep) / 0.45);
+  --fx-scrim-menu: rgb(var(--fx-canvas-deep) / 0.3);
 }
 
 @media (prefers-color-scheme: light) {
   :root[data-fx-design="vault"]:not([data-theme]) {
     color-scheme: light;
+    --fx-canvas: 226 226 222;
+    --fx-canvas-deep: 36 36 34;
+    --fx-panel: 236 236 232;
+    --fx-panel-strong: 247 247 244;
+    --fx-card: 242 242 238;
+    --fx-stroke: 158 158 152;
+    --fx-text: 22 22 21;
+    --fx-muted: 78 78 74;
+    --fx-subtle: 92 92 88;
+    --fx-accent: 88 116 27;
+    --fx-accent-strong: 69 91 21;
+    --fx-on-accent: 255 255 255;
+    --fx-glow: 126 167 39;
+    --fx-success: 18 112 100;
+    --fx-warning: 160 76 0;
+    --fx-danger: 184 28 48;
+    --fx-info: 36 86 186;
+    --fx-elev-card: inset 1px 1px 0 rgb(255 255 255 / 0.9), inset -1px -1px 0 rgb(0 0 0 / 0.06), 0 1px 0 rgb(0 0 0 / 0.12), 0 12px 22px -14px rgb(0 0 0 / 0.35);
+    --fx-elev-raised: inset 1px 1px 0 rgb(255 255 255 / 0.35), inset -1px -1px 0 rgb(0 0 0 / 0.2), 0 0 0 1px rgb(var(--fx-accent-strong)), 0 8px 16px -10px rgb(0 0 0 / 0.45);
+    --fx-elev-sheet: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 -20px 40px -14px rgb(0 0 0 / 0.3);
+    --fx-elev-menu: inset 1px 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(0 0 0 / 0.12), 0 22px 44px -18px rgb(0 0 0 / 0.4);
+    --fx-scrim-sheet: rgb(var(--fx-canvas-deep) / 0.45);
+    --fx-scrim-menu: rgb(var(--fx-canvas-deep) / 0.3);
   }
 }
