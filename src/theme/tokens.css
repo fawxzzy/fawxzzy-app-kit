@@ -106,6 +106,8 @@
   --fx-elev-card: none;
   --fx-elev-raised: none;
   --fx-elev-sheet: none;
+  /* Sunken wells (inputs, tracks, calendar well): none = today's flat look. */
+  --fx-elev-sunken: none;
   --fx-elev-menu: var(--fx-shadow-raised), 0 0 0 1px rgb(var(--fx-accent) / 0.08), 0 0 24px rgb(var(--fx-glow) / 0.12);
 
   /* Card surface hooks (rows and list cards) */

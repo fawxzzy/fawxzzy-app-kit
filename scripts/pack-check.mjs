@@ -52,7 +52,7 @@ for (const subpath of ["auth", "theme", "layout", "install", "push", "menu"]) {
     if (!shipped.has(required)) problems.push(`required file not packed: ${required}`);
   }
 }
-for (const css of ["dist/theme/tokens.css", "dist/layout/layout.css", "dist/menu/menu.css", "dist/fonts/fonts.css", "dist/fonts/Geist-Variable.woff2", "dist/fonts/GeistMono-Variable.woff2", "dist/fonts/OFL.txt", "dist/theme/design.js", "dist/theme/design.d.ts", ...["ledger", "vault", "paper", "mono", "bold"].map((name) => `dist/themes/${name}.css`)]) {
+for (const css of ["dist/theme/tokens.css", "dist/layout/layout.css", "dist/menu/menu.css", "dist/fonts/fonts.css", "dist/fonts/Geist-Variable.woff2", "dist/fonts/GeistMono-Variable.woff2", "dist/fonts/OFL.txt", "dist/theme/design.js", "dist/theme/design.d.ts", ...["vault"].map((name) => `dist/themes/${name}.css`)]) {
   if (!shipped.has(css)) problems.push(`required css not packed: ${css}`);
 }
 if ([...shipped].some((file) => file.startsWith("src/") || file.startsWith("test/"))) {

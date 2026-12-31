@@ -27,6 +27,20 @@
   --fx-menu-font-size: 15px;
   --fx-menu-border: rgb(var(--fx-accent, 174 203 169) / 0.45);
   --fx-menu-z: 40;
+  /* Current row and icon chip (defaults = today's look: accent tint row, bare 20px icon). */
+  --fx-menu-current-bg: rgb(var(--fx-accent, 174 203 169) / 0.13);
+  --fx-menu-current-ink: rgb(var(--fx-accent, 174 203 169));
+  --fx-menu-current-icon-bg: var(--fx-menu-icon-chip-bg);
+  --fx-menu-icon-chip-bg: transparent;
+  --fx-menu-icon-chip-radius: 0px;
+  --fx-menu-icon-chip-size: var(--fx-icon-size-sm, 20px);
+}
+
+/* While the menu is open the header (title, quick buttons, the X) sits above the scrim, so the scrim never dims
+   the controls that close or act on the menu. layout.css gives .fx-header z-index 2, which is a stacking context
+   that would otherwise trap the quick buttons and the toggle under the scrim (z 40). */
+:root[data-fx-menu="open"] .fx-header {
+  z-index: calc(var(--fx-menu-z) + 2);
 }
 
 /* The content behind stops scrolling through the shared holdScrollLock() rule in layout.css. */
@@ -204,17 +218,22 @@
 
 .fx-menu-icon {
   flex: none;
-  width: var(--fx-icon-size-sm, 20px);
-  height: var(--fx-icon-size-sm, 20px);
+  box-sizing: border-box;
+  width: var(--fx-menu-icon-chip-size);
+  height: var(--fx-menu-icon-chip-size);
+  padding: calc((var(--fx-menu-icon-chip-size) - var(--fx-icon-size-sm, 20px)) / 2);
+  border-radius: var(--fx-menu-icon-chip-radius);
+  background: var(--fx-menu-icon-chip-bg);
   color: rgb(var(--fx-muted, 174 174 182));
 }
 
 .fx-menu-item[aria-current="page"] {
-  background: rgb(var(--fx-accent, 174 203 169) / 0.13);
-  color: rgb(var(--fx-accent, 174 203 169));
+  background: var(--fx-menu-current-bg);
+  color: var(--fx-menu-current-ink);
 }
 
 .fx-menu-item[aria-current="page"] .fx-menu-icon {
+  background: var(--fx-menu-current-icon-bg);
   color: currentColor;
 }
 

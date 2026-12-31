@@ -4,8 +4,11 @@
  * look (tokens.css defaults). A design file sets only --fx-* tokens; app-specific selectors belong to the app.
  */
 
-/** The design files shipped in src/themes/ (one `<name>.css` each). */
-export const DESIGN_NAMES = ["ledger", "vault", "paper", "mono", "bold"] as const;
+/**
+ * The design files shipped in src/themes/ (one `<name>.css` each). i42 preview: only the picked design (vault, with
+ * paper's colour rules) ships; the four i39 alternatives were dropped from this branch.
+ */
+export const DESIGN_NAMES = ["vault"] as const;
 export type DesignName = (typeof DESIGN_NAMES)[number];
 
 export const DESIGN_ATTRIBUTE = "data-fx-design";
@@ -43,6 +46,7 @@ export const STRUCTURAL_TOKENS = [
   "elev-raised",
   "elev-sheet",
   "elev-menu",
+  "elev-sunken",
   // Card surface, dividers, scrims
   "card-border",
   "card-bg",
@@ -93,6 +97,13 @@ export const STRUCTURAL_TOKENS = [
   "press-filter",
   "sheet-rise",
   "menu-rise",
+  // Menu current row and icon chip (defaults in menu.css)
+  "menu-current-bg",
+  "menu-current-ink",
+  "menu-current-icon-bg",
+  "menu-icon-chip-bg",
+  "menu-icon-chip-radius",
+  "menu-icon-chip-size",
 ] as const;
 
 export interface DesignRuntime {

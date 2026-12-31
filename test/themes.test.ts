@@ -95,6 +95,13 @@ describe("structural token defaults (today's look)", () => {
       "menu-font-size": "15px",
       "menu-border": "rgb(var(--fx-accent, 174 203 169) / 0.45)",
       "menu-ease": "var(--fx-ease-out, cubic-bezier(0.22, 1, 0.36, 1))",
+      "elev-sunken": "none",
+      "menu-current-bg": "rgb(var(--fx-accent, 174 203 169) / 0.13)",
+      "menu-current-ink": "rgb(var(--fx-accent, 174 203 169))",
+      "menu-current-icon-bg": "var(--fx-menu-icon-chip-bg)",
+      "menu-icon-chip-bg": "transparent",
+      "menu-icon-chip-radius": "0px",
+      "menu-icon-chip-size": "var(--fx-icon-size-sm, 20px)",
     };
     for (const [name, value] of Object.entries(pinned)) expect(defaults.get(name), `--fx-${name}`).toBe(value);
   });
@@ -161,11 +168,31 @@ describe("design files (src/themes/<name>.css)", () => {
   }
 });
 
+describe("menu.css design hooks", () => {
+  const menu = read("src/menu/menu.css");
+  const rule = (selector: string) => block(menu, `${selector} {`) ?? "";
+
+  it("lifts the header above the scrim while the menu is open (quick + and the X are never dimmed)", () => {
+    expect(rule(`:root[data-fx-menu="open"] .fx-header`)).toMatch(/z-index:\s*calc\(var\(--fx-menu-z\) \+ 2\)/);
+    expect(rule(".fx-menu-scrim")).toMatch(/z-index:\s*var\(--fx-menu-z\)/);
+  });
+
+  it("draws the icon chip and the current row from tokens only", () => {
+    const icon = rule(".fx-menu-icon");
+    for (const token of ["menu-icon-chip-size", "menu-icon-chip-radius", "menu-icon-chip-bg"]) expect(icon).toContain(`var(--fx-${token})`);
+    expect(icon).toMatch(/padding:\s*calc\(\(var\(--fx-menu-icon-chip-size\) - var\(--fx-icon-size-sm, 20px\)\) \/ 2\)/);
+    const current = rule(`.fx-menu-item[aria-current="page"]`);
+    expect(current).toContain("background: var(--fx-menu-current-bg)");
+    expect(current).toContain("color: var(--fx-menu-current-ink)");
+    expect(rule(`.fx-menu-item[aria-current="page"] .fx-menu-icon`)).toContain("background: var(--fx-menu-current-icon-bg)");
+  });
+});
+
 describe("applyDesign", () => {
   it("sets and removes data-fx-design", () => {
     const root = { setAttribute: vi.fn(), removeAttribute: vi.fn() };
-    expect(applyDesign("ledger", { root })).toBe("ledger");
-    expect(root.setAttribute).toHaveBeenCalledWith(DESIGN_ATTRIBUTE, "ledger");
+    expect(applyDesign("vault", { root })).toBe("vault");
+    expect(root.setAttribute).toHaveBeenCalledWith(DESIGN_ATTRIBUTE, "vault");
     expect(applyDesign(null, { root })).toBeNull();
     expect(root.removeAttribute).toHaveBeenCalledWith("data-fx-design");
   });
