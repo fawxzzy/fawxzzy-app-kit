@@ -125,6 +125,8 @@ const menu = createAppMenu({
 });
 ```
 
+The `.fx-menu-quick` slot is always laid out and only turns visible while the menu is open, so opening the menu never moves or narrows the title. A closed header therefore keeps the quick buttons' width free; an app that needs the full title width puts the action in the panel as a row instead.
+
 Behaviour: toggle click opens/closes (`aria-expanded`, `aria-controls`, `data-state`), outside tap / Escape / a row pick / the X close it, Escape and the X return focus to the toggle, the current row (`aria-current="page"`) or the first row gets focus on open, ArrowUp/ArrowDown/Home/End move between rows, Tab stays inside, the content behind is frozen (`inert` + `holdScrollLock`). The panel is placed from the toggle's measured rect (`--fx-menu-top`, `--fx-menu-right`). An outside tap only closes the menu: it never reaches the content behind. Optional `.fx-menu-scrim` dims the page. Reduced motion turns the animation off.
 
 Exports: `createAppMenu`, `MENU_ITEM_SELECTOR`, `MENU_GAP_PX`, `MENU_EDGE_PX`, types `AppMenuOptions`, `AppMenuController`.

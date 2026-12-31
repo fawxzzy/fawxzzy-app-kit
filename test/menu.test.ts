@@ -182,6 +182,17 @@ describe("menu.css contract", () => {
     expect(css).toMatch(/\.fx-menu-quick > \* \{[^}]*height: var\(--fx-touch-target-min, 44px\)/);
   });
 
+  it("the quick slot is always laid out and only its visibility changes (opening never moves the title)", () => {
+    const closed = css.match(/\n\.fx-menu-quick \{[^}]*\}/)?.[0] ?? "";
+    const open = css.match(/:root\[data-fx-menu="open"\] \.fx-menu-quick \{[^}]*\}/)?.[0] ?? "";
+    expect(closed).toMatch(/display: inline-flex;/);
+    expect(closed).toMatch(/visibility: hidden;/);
+    expect(closed).toMatch(/flex: none;/);
+    expect(open).toMatch(/visibility: visible;/);
+    expect(open).not.toMatch(/display:/);
+    expect(css).not.toMatch(/\.fx-menu-quick[^{]*\{[^}]*display: none/);
+  });
+
   it("every hover has a pressed (:active) twin, and hover is behind (hover: hover)", () => {
     expect(css).toMatch(/\.fx-menu-item:active/);
     expect(css).toMatch(/\.fx-menu-toggle:active/);

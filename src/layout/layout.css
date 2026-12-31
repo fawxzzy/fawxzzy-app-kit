@@ -57,6 +57,21 @@ body {
   box-sizing: border-box;
 }
 
+/* Placeholders in a design's light mode use the design's subtle ink (AA on every light surface, measured in the
+   design file's header). The browser default grey was 4.15:1 on the light canvas (review 2026-12-31). Dark mode
+   and the no-design base theme keep the browser default on purpose (not part of that fix). */
+:root[data-fx-design][data-theme="light"] ::placeholder {
+  color: rgb(var(--fx-subtle));
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-fx-design]:not([data-theme]) ::placeholder {
+    color: rgb(var(--fx-subtle));
+    opacity: 1;
+  }
+}
+
 .fx-app {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;

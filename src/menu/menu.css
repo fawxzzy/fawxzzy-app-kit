@@ -5,7 +5,8 @@
  * Markup:
  *   <header class="fx-header">
  *     ...title / back...
- *     <div class="fx-menu-quick">  (icon-only buttons, visible only while the menu is open)
+ *     <div class="fx-menu-quick">  (icon-only buttons, visible only while the menu is open; the slot is always
+ *                                   reserved, so the closed header is as wide as the open one)
  *     <button class="fx-menu-toggle"><span class="fx-menu-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
  *   </header>
  *   <div class="fx-menu-scrim" aria-hidden="true"></div>
@@ -106,17 +107,22 @@
 .fx-menu-toggle[data-state="open"] .fx-menu-bars > span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
 .fx-menu-toggle[data-state="open"] .fx-menu-bars > span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
-/* Icon-only header buttons that sit left of the X while the menu is open (Mazer: Guide and Sound chips). */
+/* Icon-only header buttons that sit left of the X while the menu is open (Mazer: Guide and Sound chips).
+   The slot is always laid out and only its visibility changes, so opening the menu never moves or narrows the
+   title (it used to be display: none until open: the title lost 44px+ and re-truncated at 320px, review
+   2026-12-31). Hidden buttons take no taps, no focus and leave the accessibility tree. */
 .fx-menu-quick {
-  display: none;
+  display: inline-flex;
+  flex: none;
   align-items: center;
   gap: var(--fx-space-1, 4px);
   position: relative;
   z-index: calc(var(--fx-menu-z) + 2);
+  visibility: hidden;
 }
 
 :root[data-fx-menu="open"] .fx-menu-quick {
-  display: inline-flex;
+  visibility: visible;
   animation: fx-menu-fade var(--fx-menu-open-ms) var(--fx-menu-ease);
 }
 

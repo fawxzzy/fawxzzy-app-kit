@@ -221,6 +221,15 @@ describe("layout.css", () => {
     expect(css).toMatch(/html,\s*body\s*\{[^}]*background: rgb\(var\(--fx-canvas/);
   });
 
+  it("draws light-mode placeholders in the design's subtle ink at full opacity (explicit light and system light)", () => {
+    expect(css).toMatch(/:root\[data-fx-design\]\[data-theme="light"\] ::placeholder \{[^}]*color: rgb\(var\(--fx-subtle\)\);[^}]*opacity: 1;/);
+    expect(css).toMatch(
+      /@media \(prefers-color-scheme: light\) \{\s*:root\[data-fx-design\]:not\(\[data-theme\]\) ::placeholder \{[^}]*color: rgb\(var\(--fx-subtle\)\);[^}]*opacity: 1;/,
+    );
+    // Dark mode keeps the browser default (no unscoped placeholder rule).
+    expect(css).not.toMatch(/(^|\n)::placeholder/);
+  });
+
   it("offsets floating UI by the measured dock height", () => {
     expect(css).toMatch(/\.fx-above-dock\s*\{[^}]*bottom: var\(--fx-dock-measured-h\);/);
     expect(css).toContain("--fx-dock-measured-h: calc(var(--fx-dock-h) + var(--fx-safe-bottom));");
